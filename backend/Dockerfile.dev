@@ -1,0 +1,17 @@
+# Dockerfile สำหรับโหมด Development เท่านั้น
+# ต่างจาก Dockerfile ปกติ: ติดตั้ง devDependencies (รวม nodemon) และรัน npm run dev
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+# ติดตั้งทั้ง dependencies และ devDependencies (ต้องมี nodemon)
+RUN npm install
+
+COPY . .
+
+EXPOSE 5000
+
+# ใช้ nodemon เพื่อรีสตาร์ทอัตโนมัติเมื่อไฟล์เปลี่ยน
+CMD ["npm", "run", "dev"]
