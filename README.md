@@ -3,8 +3,8 @@
 โปรเจกต์นี้เป็น Source Code สำหรับฝึกพื้นฐาน **Docker** และ **Docker Compose**  
 ครูจะพาเขียนไฟล์คอนฟิก 3 ไฟล์ด้วยตัวเองในคาบเรียน
 
-> Repo นี้ **ไม่มีเฉลย** `Dockerfile` (production) และ `docker-compose.yml`  
-> ให้นักเรียนสร้างไฟล์เองตามใบงานด้านล่าง
+> Repo นี้ **ไม่มีเฉลย**  
+> ต้องสร้างเองในคาบ: `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`
 
 ---
 
@@ -15,12 +15,10 @@ learn-Docker69-student/
 ├── backend/
 │   ├── package.json
 │   ├── server.js
-│   ├── .dockerignore
-│   └── Dockerfile.dev          ← โหมดพัฒนา (optional หลังคาบ)
+│   └── .dockerignore
 ├── frontend/
 │   ├── index.html
 │   └── nginx.conf
-├── docker-compose.dev.yml      ← โหมดพัฒนา (optional หลังคาบ)
 └── README.md
 ```
 
@@ -114,29 +112,6 @@ docker compose down
 
 ---
 
-## โหมดพัฒนา (optional หลังคาบ)
-
-ใช้เมื่ออยากแก้โค้ดใน VS Code แล้วให้ container อัปเดตเอง โดยไม่ต้อง `build` ใหม่ทุกครั้ง
-
-```bash
-docker compose -f docker-compose.dev.yml up --build
-```
-
-- แก้ `backend/server.js` → nodemon รีสตาร์ทให้เอง
-- แก้ `frontend/index.html` → รีเฟรชเบราว์เซอร์ที่ `http://localhost:8080`
-
-หยุด:
-
-```bash
-docker compose -f docker-compose.dev.yml down
-```
-
-หมายเหตุ:
-- `Dockerfile.dev` และ `docker-compose.dev.yml` **ไม่ใช่เฉลยของงานในคาบ**
-- งานในคาบยังต้องเขียน `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` เอง
-
----
-
 ## Checklist ส่งงาน
 
 - [ ] สร้าง `backend/Dockerfile` แล้ว
@@ -153,3 +128,4 @@ docker compose -f docker-compose.dev.yml down
 - อย่า copy เฉลยจากเพื่อนก่อนลองเขียนเอง
 - ถ้าติดปัญหา ให้ดู error จาก `docker compose logs` แล้วถามครู
 - Source แอป (`server.js`, `index.html`) พร้อมใช้แล้ว **ไม่ต้องแก้** ในคาบนี้
+- โหมดพัฒนา (`docker-compose.dev.yml` / nodemon) อยู่ที่ repo ของครู ใช้หลังคาบได้
