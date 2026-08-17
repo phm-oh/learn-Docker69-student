@@ -1,0 +1,130 @@
+# Mini Docker Compose Lab — ชุดนักเรียน (Student)
+
+โปรเจกต์นี้เป็น Source Code สำหรับฝึกพื้นฐาน **Docker** และ **Docker Compose**  
+ครูจะพาเขียนไฟล์คอนฟิก 3 ไฟล์ด้วยตัวเองในคาบเรียน
+
+> Repo นี้ **ไม่มีเฉลย** Dockerfile / docker-compose  
+> ให้นักเรียนสร้างไฟล์เองตามใบงานด้านล่าง
+
+---
+
+## สิ่งที่ได้มาแล้วใน repo นี้
+
+```text
+learn-Docker69-student/
+├── backend/
+│   ├── package.json
+│   ├── server.js
+│   └── .dockerignore
+├── frontend/
+│   ├── index.html
+│   └── nginx.conf
+└── README.md
+```
+
+---
+
+## ไฟล์ที่ต้องสร้างเองในคาบ (3 ไฟล์)
+
+สร้างตามลำดับนี้:
+
+### 1) `backend/Dockerfile`
+
+เป้าหมาย:
+
+- Base image: `node:20-alpine`
+- ตั้ง `WORKDIR`
+- คัดลอก `package*.json` แล้วรัน `npm install --production`
+- คัดลอก source ที่เหลือ
+- `EXPOSE 5000`
+- รันด้วย `CMD ["node", "server.js"]`
+
+### 2) `frontend/Dockerfile`
+
+เป้าหมาย:
+
+- Base image: `nginx:alpine`
+- คัดลอก `index.html` ไปที่ `/usr/share/nginx/html/index.html`
+- คัดลอก `nginx.conf` ไปที่ `/etc/nginx/conf.d/default.conf`
+- `EXPOSE 80`
+
+### 3) `docker-compose.yml`
+
+เป้าหมาย:
+
+- มี 2 services: `backend` และ `frontend`
+- `backend`
+  - build จาก `./backend`
+  - `container_name: shop-backend`
+  - ports `"5000:5000"`
+  - `restart: always`
+- `frontend`
+  - build จาก `./frontend`
+  - `container_name: shop-frontend`
+  - ports `"8080:80"`
+  - `depends_on: backend`
+  - `restart: always`
+
+---
+
+## เริ่มต้นใช้งาน
+
+### 1) Clone โปรเจกต์
+
+```bash
+git clone https://github.com/phm-oh/learn-Docker69-student.git
+cd learn-Docker69-student
+```
+
+### 2) ตรวจว่า Docker พร้อม
+
+```bash
+docker --version
+docker compose version
+```
+
+### 3) หลังเขียนไฟล์ครบทั้ง 3 ไฟล์แล้ว ให้รัน
+
+```bash
+docker compose up -d --build
+```
+
+### 4) ตรวจผลลัพธ์
+
+- Backend API: [http://localhost:5000/api/products](http://localhost:5000/api/products)
+- Backend Info: [http://localhost:5000/api/info](http://localhost:5000/api/info)
+- Frontend: [http://localhost:8080](http://localhost:8080)
+
+คำสั่งตรวจสถานะ/log:
+
+```bash
+docker compose ps
+docker compose logs
+docker compose logs backend
+docker compose logs frontend
+```
+
+### 5) หยุดโปรเจกต์เมื่อเรียนจบ
+
+```bash
+docker compose down
+```
+
+---
+
+## Checklist ส่งงาน
+
+- [ ] สร้าง `backend/Dockerfile` แล้ว
+- [ ] สร้าง `frontend/Dockerfile` แล้ว
+- [ ] สร้าง `docker-compose.yml` แล้ว
+- [ ] `docker compose up -d --build` สำเร็จ
+- [ ] เปิด Frontend แล้วเห็นรายการสินค้า
+- [ ] หน้าเว็บแสดง Backend Container Hostname
+
+---
+
+## หมายเหตุ
+
+- อย่า copy เฉลยจากเพื่อนก่อนลองเขียนเอง
+- ถ้าติดปัญหา ให้ดู error จาก `docker compose logs` แล้วถามครู
+- Source แอป (`server.js`, `index.html`) พร้อมใช้แล้ว **ไม่ต้องแก้** ในคาบนี้

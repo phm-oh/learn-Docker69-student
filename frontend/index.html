@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Shop | Docker Compose Lab</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --bg-soft: #121a2b;
+        --panel: #182237;
+        --panel-hover: #1f2b44;
+        --text: #e8eefc;
+        --muted: #9aa8c7;
+        --accent: #3dd6c6;
+        --accent-2: #5b8cff;
+        --danger: #ff7b7b;
+        --border: rgba(255, 255, 255, 0.08);
+        --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(61, 214, 198, 0.12), transparent 35%),
+          radial-gradient(circle at top right, rgba(91, 140, 255, 0.16), transparent 30%),
+          var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        line-height: 1.5;
+      }
+
+      .container {
+        width: min(1100px, 92%);
+        margin: 0 auto;
+        padding: 32px 0 48px;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-end;
+        margin-bottom: 28px;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        font-size: 0.85rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        margin-bottom: 8px;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        max-width: 520px;
+      }
+
+      .hostname-box {
+        background: linear-gradient(135deg, rgba(61, 214, 198, 0.15), rgba(91, 140, 255, 0.15));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px 18px;
+        min-width: 240px;
+        box-shadow: var(--shadow);
+      }
+
+      .hostname-box span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-bottom: 6px;
+      }
+
+      .hostname-box strong {
+        font-size: 1.05rem;
+        word-break: break-all;
+        color: var(--accent);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 20px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      .panel h2 {
+        font-size: 1.15rem;
+        margin-bottom: 16px;
+      }
+
+      .status {
+        margin-bottom: 16px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      .product-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .product-card {
+        width: 100%;
+        text-align: left;
+        background: var(--bg-soft);
+        border: 1px solid transparent;
+        border-radius: 14px;
+        padding: 14px 16px;
+        color: var(--text);
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .product-card:hover,
+      .product-card.active {
+        background: var(--panel-hover);
+        border-color: rgba(61, 214, 198, 0.45);
+        transform: translateY(-1px);
+      }
+
+      .product-card h3 {
+        font-size: 1rem;
+        margin-bottom: 6px;
+      }
+
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .detail-empty {
+        color: var(--muted);
+      }
+
+      .detail-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .detail-row:last-child {
+        border-bottom: none;
+      }
+
+      .detail-row span {
+        color: var(--muted);
+      }
+
+      .price {
+        color: var(--accent-2);
+        font-weight: 700;
+      }
+
+      footer {
+        margin-top: 24px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        header {
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <p class="eyebrow">Docker Compose Lab</p>
+          <h1>Mini Shop Dashboard</h1>
+          <p class="subtitle">
+            หน้าเว็บนี้ดึงข้อมูลจาก Backend API ที่รันใน Container
+            เพื่อให้นักเรียนเห็นการเชื่อมต่อระหว่าง Frontend และ Backend
+          </p>
+        </div>
+        <div class="hostname-box">
+          <span>Backend Container Hostname</span>
+          <strong id="hostname">กำลังโหลด...</strong>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="panel">
+          <h2>รายการสินค้า</h2>
+          <p id="list-status" class="status">กำลังโหลดสินค้า...</p>
+          <div id="product-list" class="product-list"></div>
+        </section>
+
+        <section class="panel">
+          <h2>รายละเอียดสินค้า</h2>
+          <div id="product-detail" class="detail-empty">
+            เลือกสินค้าจากรายการทางซ้ายเพื่อดูรายละเอียด
+          </div>
+        </section>
+      </div>
+
+      <footer>
+        Frontend: Nginx (port 8080) · Backend: Express (port 5000)
+      </footer>
+    </div>
+
+    <script>
+      const API_BASE = "http://localhost:5000";
+      const listStatus = document.getElementById("list-status");
+      const productList = document.getElementById("product-list");
+      const productDetail = document.getElementById("product-detail");
+      const hostnameEl = document.getElementById("hostname");
+
+      function formatPrice(price) {
+        return new Intl.NumberFormat("th-TH", {
+          style: "currency",
+          currency: "THB",
+          maximumFractionDigits: 0,
+        }).format(price);
+      }
+
+      function renderDetail(product) {
+        productDetail.innerHTML = `
+          <div class="detail-grid">
+            <div class="detail-row">
+              <span>ID</span>
+              <strong>${product.id}</strong>
+            </div>
+            <div class="detail-row">
+              <span>ชื่อสินค้า</span>
+              <strong>${product.name}</strong>
+            </div>
+            <div class="detail-row">
+              <span>ราคา</span>
+              <strong class="price">${formatPrice(product.price)}</strong>
+            </div>
+            <div class="detail-row">
+              <span>คงเหลือ</span>
+              <strong>${product.stock} ชิ้น</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      async function loadInfo() {
+        try {
+          const response = await fetch(`${API_BASE}/api/info`);
+          if (!response.ok) {
+            throw new Error("ไม่สามารถโหลดข้อมูล Container ได้");
+          }
+          const data = await response.json();
+          hostnameEl.textContent = data.hostname;
+        } catch (error) {
+          hostnameEl.textContent = "เชื่อมต่อ Backend ไม่สำเร็จ";
+        }
+      }
+
+      async function loadProducts() {
+        try {
+          const response = await fetch(`${API_BASE}/api/products`);
+          if (!response.ok) {
+            throw new Error("ไม่สามารถโหลดรายการสินค้าได้");
+          }
+
+          const products = await response.json();
+          listStatus.textContent = `พบสินค้า ${products.length} รายการ`;
+          productList.innerHTML = "";
+
+          products.forEach((product, index) => {
+            const button = document.createElement("button");
+            button.className = "product-card";
+            button.type = "button";
+            button.innerHTML = `
+              <h3>${product.name}</h3>
+              <div class="meta">
+                <span>${formatPrice(product.price)}</span>
+                <span>คงเหลือ ${product.stock}</span>
+              </div>
+            `;
+
+            button.addEventListener("click", async () => {
+              document
+                .querySelectorAll(".product-card")
+                .forEach((card) => card.classList.remove("active"));
+              button.classList.add("active");
+
+              const detailResponse = await fetch(
+                `${API_BASE}/api/products/${product.id}`
+              );
+              if (!detailResponse.ok) {
+                productDetail.textContent = "ไม่พบข้อมูลสินค้า";
+                return;
+              }
+              const detail = await detailResponse.json();
+              renderDetail(detail);
+            });
+
+            productList.appendChild(button);
+
+            if (index === 0) {
+              button.click();
+            }
+          });
+        } catch (error) {
+          listStatus.classList.add("error");
+          listStatus.textContent =
+            "โหลดสินค้าไม่สำเร็จ ตรวจว่า Backend รันที่พอร์ต 5000 หรือยัง";
+        }
+      }
+
+      loadInfo();
+      loadProducts();
+    </script>
+  </body>
+</html>
